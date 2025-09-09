@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Comic Meme Oracle 🔮🥔</title>
+    <style>
+        /* Fun animated gradient background */
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+            color: #fff;
+            background: linear-gradient(-45deg, #ff6a00, #ee0979, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+
+        h1 {
+            color: #fff;
+            text-shadow: 2px 2px 5px #000;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            background: #6c63ff;
+            color: white;
+            border-radius: 8px;
+            transition: 0.3s;
+            box-shadow: 2px 2px 10px #333;
+        }
+
+        button:hover {
+            background: #5548c8;
+        }
+
+        select {
+            padding: 5px;
+            font-size: 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        img {
+            margin-top: 20px;
+            border-radius: 10px;
+            max-width: 350px;
+            transition: transform 0.5s;
+        }
+
+        img.animate {
+            transform: rotate(-5deg) scale(1.05);
+        }
+
+        #fortune {
+            font-size: 20px;
+            margin-top: 20px;
+            text-shadow: 1px 1px 3px #000;
+        }
+
+        #lucky, #loveMeterLabel {
+            font-size: 18px;
+            color: #ffeb3b;
+            margin-top: 10px;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        progress {
+            width: 50%;
+            height: 20px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Comic Meme Oracle 🔮🥔</h1>
+    <p>Choose your theme and language:</p>
+
+    <!-- Theme Selection -->
+    <select id="theme">
+        <option value="both">Both</option>
+        <option value="personality">Personality</option>
+        <option value="love">Love</option>
+    </select>
+
+    <!-- Language Selection -->
+    <select id="language">
+        <option value="english">English</option>
+        <option value="hindi">Hindi</option>
+        <option value="tamil">Tamil</option>
+        <option value="malayalam">Malayalam</option>
+        <option value="kannada">Kannada</option>
+        <option value="telugu">Telugu</option>
+    </select>
+
+    <br>
+    <button onclick="getFortune()">Reveal My Fortune</button>
+
+    <p id="fortune"></p>
+    <p id="lucky"></p>
+
+    <div>
+        <label id="loveMeterLabel">Love Meter:</label>
+        <progress id="loveMeter" value="0" max="100"></progress>
+    </div>
+
+    <img id="meme" src="" alt="Meme will appear here">
+
+    <script>
+        function getFortune() {
+            const theme = document.getElementById("theme").value;
+            const language = document.getElementById("language").value;
+
+            fetch(`/get_fortune?theme=${theme}&language=${language}`)
+                .then(response => response.json())
+                .then(data => {
+                    // Show fortune + emoji
+                    document.getElementById("fortune").innerText = data.fortune + " " + data.emoji;
+
+                    // Show lucky number
+                    document.getElementById("lucky").innerText = "Your lucky number is: " + data.lucky_number;
+
+                    // Show love meter (random for fun)
+                    const loveMeter = Math.floor(Math.random() * 101);
+                    document.getElementById("loveMeter").value = loveMeter;
+
+                    // Meme animation
+                    const meme = document.getElementById("meme");
+                    meme.src = data.meme_url;
+                    meme.classList.remove("animate");
+                    setTimeout(() => meme.classList.add("animate"), 50);
+
+                    // TTS in selected language
+                    const msg = new SpeechSynthesisUtterance(data.fortune);
+                    if(language === "hindi") msg.lang = 'hi-IN';
+                    else if(language === "tamil") msg.lang = 'ta-IN';
+                    else if(language === "malayalam") msg.lang = 'ml-IN';
+                    else if(language === "kannada") msg.lang = 'kn-IN';
+                    else if(language === "telugu") msg.lang = 'te-IN';
+                    else msg.lang = 'en-US';
+
+                    window.speechSynthesis.speak(msg);
+                })
+                .catch(err => {
+                    alert("Oops! Something went wrong. Please try again.");
+                    console.error(err);
+                });
+        }
+    </script>
+</body>
+</html>
